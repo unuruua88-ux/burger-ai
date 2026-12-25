@@ -38,11 +38,8 @@ http://localhost:3000 хаягаар нээгдэнэ. `.env` өөрчилбөл
 
 ## Байршуулалт (Vercel)
 
-`.env` доторх 6 хувьсагчийг Vercel-ийн **Settings → Environment Variables** хэсэгт нэмээд:
-
-```bash
-vercel deploy --prod
-```
+`master` салбар руу push хийх бүрт Vercel сайтыг автоматаар шинэчилнэ.
+`.env` доторх 6 хувьсагч Vercel-ийн **Settings → Environment Variables** хэсэгт байх ёстой.
 
 ## Админ эрх өгөх
 
