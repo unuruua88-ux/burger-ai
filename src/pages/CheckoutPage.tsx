@@ -6,8 +6,10 @@ import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
 import { Order } from '../types';
 import { MapPin, Phone, User } from 'lucide-react';
+import { TextKey, useLang } from '../i18n';
 
 const CheckoutPage: React.FC = () => {
+  const { t, money } = useLang();
   const { cartItems, getTotalPrice, clearCart } = useCart();
   const { currentUser } = useAuth();
   const navigate = useNavigate();
@@ -19,10 +21,10 @@ const CheckoutPage: React.FC = () => {
     notes: ''
   });
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, TextKey | ''>>({});
 
   const validateForm = () => {
-    const newErrors: Record<string, string> = {};
+    const newErrors: Record<string, TextKey> = {};
     
     if (!formData.customerName.trim()) {
       newErrors.customerName = 'Нэр оруулна уу';
@@ -93,7 +95,7 @@ const CheckoutPage: React.FC = () => {
       
     } catch (error) {
       console.error('Захиалга илгээхэд алдаа:', error);
-      alert('Захиалга илгээхэд алдаа гарлаа. Дахин оролдоно уу.');
+      alert(t('Захиалга илгээхэд алдаа гарлаа. Дахин оролдоно уу.'));
       setLoading(false);
     }
   };
@@ -108,20 +110,20 @@ const CheckoutPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="container mx-auto px-4">
         <h1 className="text-3xl font-bold text-gray-800 mb-8 text-center">
-          📋 Захиалга баталгаажуулах
+          {t('📋 Захиалга баталгаажуулах')}
         </h1>
 
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Хүргэлтийн мэдээлэл */}
           <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-semibold mb-6">Хүргэлтийн мэдээлэл</h2>
+            <h2 className="text-xl font-semibold mb-6">{t('Хүргэлтийн мэдээлэл')}</h2>
             
             <form id="checkout-form" onSubmit={handleSubmit} noValidate className="space-y-4">
               {/* Нэр */}
               <div>
                 <label htmlFor="customerName" className="block text-sm font-medium text-gray-700 mb-2">
                   <User className="inline mr-2" size={16} />
-                  Таны нэр *
+                  {t('Таны нэр *')}
                 </label>
                 <input
                   type="text"
@@ -132,10 +134,10 @@ const CheckoutPage: React.FC = () => {
                   className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 ${
                     errors.customerName ? 'border-red-500' : 'border-gray-300'
                   }`}
-                  placeholder="Өөрийн нэрээ оруулна уу"
+                  placeholder={t('Өөрийн нэрээ оруулна уу')}
                 />
                 {errors.customerName && (
-                  <p className="text-red-500 text-sm mt-1">{errors.customerName}</p>
+                  <p className="text-red-500 text-sm mt-1">{t(errors.customerName)}</p>
                 )}
               </div>
 
@@ -143,7 +145,7 @@ const CheckoutPage: React.FC = () => {
               <div>
                 <label htmlFor="customerPhone" className="block text-sm font-medium text-gray-700 mb-2">
                   <Phone className="inline mr-2" size={16} />
-                  Утасны дугаар *
+                  {t('Утасны дугаар *')}
                 </label>
                 <input
                   type="tel"
@@ -158,7 +160,7 @@ const CheckoutPage: React.FC = () => {
                   maxLength={8}
                 />
                 {errors.customerPhone && (
-                  <p className="text-red-500 text-sm mt-1">{errors.customerPhone}</p>
+                  <p className="text-red-500 text-sm mt-1">{t(errors.customerPhone)}</p>
                 )}
               </div>
 
@@ -166,7 +168,7 @@ const CheckoutPage: React.FC = () => {
               <div>
                 <label htmlFor="customerAddress" className="block text-sm font-medium text-gray-700 mb-2">
                   <MapPin className="inline mr-2" size={16} />
-                  Хүргэх хаяг *
+                  {t('Хүргэх хаяг *')}
                 </label>
                 <input
                   type="text"
@@ -177,17 +179,17 @@ const CheckoutPage: React.FC = () => {
                   className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 ${
                     errors.customerAddress ? 'border-red-500' : 'border-gray-300'
                   }`}
-                  placeholder="Байр, гудамж, хороо, дүүрэг"
+                  placeholder={t('Байр, гудамж, хороо, дүүрэг')}
                 />
                 {errors.customerAddress && (
-                  <p className="text-red-500 text-sm mt-1">{errors.customerAddress}</p>
+                  <p className="text-red-500 text-sm mt-1">{t(errors.customerAddress)}</p>
                 )}
               </div>
 
               {/* Нэмэлт мэдээлэл */}
               <div>
                 <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-2">
-                  Нэмэлт мэдээлэл
+                  {t('Нэмэлт мэдээлэл')}
                 </label>
                 <textarea
                   id="notes"
@@ -196,7 +198,7 @@ const CheckoutPage: React.FC = () => {
                   onChange={handleInputChange}
                   rows={3}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
-                  placeholder="Хүргэлтийн тухай нэмэлт заавар (давхар, орц гэх мэт)"
+                  placeholder={t('Хүргэлтийн тухай нэмэлт заавар (давхар, орц гэх мэт)')}
                 />
               </div>
             </form>
@@ -204,7 +206,7 @@ const CheckoutPage: React.FC = () => {
 
           {/* Захиалгын тойм */}
           <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-semibold mb-6">Захиалгын тойм</h2>
+            <h2 className="text-xl font-semibold mb-6">{t('Захиалгын тойм')}</h2>
             
             <div className="space-y-4 mb-6">
               {cartItems.map((item) => (
@@ -212,12 +214,12 @@ const CheckoutPage: React.FC = () => {
                   <div className="flex-1">
                     <h4 className="font-medium">{item.burger.name}</h4>
                     <p className="text-sm text-gray-600">
-                      {item.burger.totalPrice.toLocaleString()}₮ × {item.quantity}
+                      {money(item.burger.totalPrice)} × {item.quantity}
                     </p>
                   </div>
                   <div className="text-right">
                     <span className="font-semibold">
-                      {(item.burger.totalPrice * item.quantity).toLocaleString()}₮
+                      {money(item.burger.totalPrice * item.quantity)}
                     </span>
                   </div>
                 </div>
@@ -226,11 +228,11 @@ const CheckoutPage: React.FC = () => {
 
             <div className="border-t pt-4 mb-6">
               <div className="flex justify-between items-center text-xl font-bold">
-                <span>Нийт үнэ:</span>
-                <span className="text-red-600">{getTotalPrice().toLocaleString()}₮</span>
+                <span>{t('Нийт үнэ:')}</span>
+                <span className="text-red-600">{money(getTotalPrice())}</span>
               </div>
               <p className="text-sm text-gray-600 mt-2">
-                Хүргэлтийн төлбөр: Үнэгүй
+                {t('Хүргэлтийн төлбөр: Үнэгүй')}
               </p>
             </div>
 
@@ -239,7 +241,7 @@ const CheckoutPage: React.FC = () => {
                 onClick={() => navigate('/cart')}
                 className="w-full bg-gray-200 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
               >
-                Сагс руу буцах
+                {t('Сагс руу буцах')}
               </button>
               
               <button
@@ -248,7 +250,7 @@ const CheckoutPage: React.FC = () => {
                 disabled={loading}
                 className="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Захиалж байна...' : 'Захиалга өгөх'}
+                {loading ? t('Захиалж байна...') : t('Захиалга өгөх')}
               </button>
             </div>
           </div>

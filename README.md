@@ -6,7 +6,7 @@
 
 ## Монгол
 
-React + TypeScript + Firebase ашигласан монгол хэлтэй бүргер захиалгын MVP веб апп.
+React + TypeScript + Firebase ашигласан, монгол, англи хэлтэй бүргер захиалгын MVP веб апп.
 
 [![Бүргер AI нүүр хуудас](docs/home.png)](https://burger-ai-rho.vercel.app)
 
@@ -19,6 +19,7 @@ React + TypeScript + Firebase ашигласан монгол хэлтэй бү�
 - Өөрийн захиалгууд, тэдгээрийн төлөвийг харах
 - Админ: бүх захиалгыг харж, төлөвийг ахиулах
   (Хүлээгдэж байна → Баталгаажсан → Бэлтгэж байна → Бэлэн болсон → Хүргэгдсэн)
+- **MN / EN** товчоор хэл солих. Сонголт хөтчид хадгалагдана
 
 ### Дэлгэцийн зургууд
 
@@ -77,6 +78,13 @@ http://localhost:3000 хаягаар нээгдэнэ. `.env` өөрчилбөл
 
 Аппын кодоос `role`-ийг өөрчлөх боломжгүй, rules үүнийг хориглодог.
 
+### Орчуулга
+
+Бүх орчуулга [src/i18n.tsx](src/i18n.tsx) дотор байна. Шинэ текстийг `t('Монгол текст')` гэж бичээд
+англи орчуулгыг нь тэнд нэмнэ. Орчуулга дутуу бол TypeScript алдаа заана.
+
+Үнэ төгрөгөөр хадгалагдана. Англи хэл дээр `USD_RATE` тогтмол ханшаар (1$ = 3,450₮) доллараар харагдана.
+
 ### Мэдэж байх зүйл
 
 Захиалгын үнийг хөтөч дээр тооцдог. Онлайн төлбөр холбохоосоо өмнө үнийг сервер талд
@@ -86,7 +94,7 @@ http://localhost:3000 хаягаар нээгдэнэ. `.env` өөрчилбөл
 
 ## English
 
-A burger ordering MVP web app built with React, TypeScript and Firebase. The app's interface is in Mongolian.
+A burger ordering MVP web app built with React, TypeScript and Firebase. The interface is available in Mongolian and English.
 
 [![Burger AI home page](docs/home.png)](https://burger-ai-rho.vercel.app)
 
@@ -99,12 +107,13 @@ A burger ordering MVP web app built with React, TypeScript and Firebase. The app
 - View your own orders and their status
 - Admin: see all orders and move each one to its next status
   (Pending → Confirmed → Preparing → Ready → Delivered)
+- Switch languages with the **MN / EN** buttons; the choice is remembered in the browser
 
 ### Screenshots
 
 **Burger builder:** the price updates as you pick ingredients.
 
-![Burger builder page](docs/builder.png)
+![Burger builder page](docs/builder-en.png)
 
 **Cart:** adjust quantities and continue to checkout.
 
@@ -153,9 +162,16 @@ The 6 variables from `.env` must also be set in Vercel under **Settings → Envi
 
 1. Sign up in the app as a regular user.
 2. In **Firestore Database → users**, change the `role` field of your record from `customer` to `admin` (all lowercase; `Admin` will not work).
-3. The **Админ** (Admin) link appears in the menu right away.
+3. The **Admin** link appears in the menu right away.
 
 The `role` cannot be changed from the app itself; the security rules forbid it.
+
+### Translations
+
+All translations are in [src/i18n.tsx](src/i18n.tsx). Write new text as `t('Mongolian text')` and add its English
+version there. TypeScript reports an error if a translation is missing.
+
+Prices are stored in Mongolian tugrik (₮). The English version shows them in dollars at a fixed rate, `USD_RATE` ($1 = 3,450₮).
 
 ### Good to know
 

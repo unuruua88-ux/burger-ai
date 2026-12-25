@@ -4,13 +4,15 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { Mail, Lock, ChefHat, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { TextKey, useLang } from '../i18n';
 
 const LoginPage: React.FC = () => {
+  const { t } = useLang();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<TextKey | ''>('');
   const { currentUser } = useAuth();
   const location = useLocation();
 
@@ -28,7 +30,7 @@ const LoginPage: React.FC = () => {
     }
   };
 
-  const getErrorMessage = (code: string) => {
+  const getErrorMessage = (code: string): TextKey => {
     switch (code) {
       case 'auth/invalid-credential':
       case 'auth/user-not-found':
@@ -55,19 +57,19 @@ const LoginPage: React.FC = () => {
           <div className="bg-white/20 backdrop-blur-sm p-4 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
             <ChefHat size={32} className="text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Нэвтрэх</h1>
-          <p className="text-white/80">Таны дуртай бүргерүүд хүлээж байна!</p>
+          <h1 className="text-3xl font-bold text-white mb-2">{t('Нэвтрэх')}</h1>
+          <p className="text-white/80">{t('Таны дуртай бүргерүүд хүлээж байна!')}</p>
         </div>
 
         <div className="card p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="form-group">
-              <label className="form-label">Имэйл хаяг</label>
+              <label className="form-label">{t('Имэйл хаяг')}</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                 <input
                   type="email"
-                  aria-label="Имэйл хаяг"
+                  aria-label={t('Имэйл хаяг')}
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -79,12 +81,12 @@ const LoginPage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Нууц үг</label>
+              <label className="form-label">{t('Нууц үг')}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  aria-label="Нууц үг"
+                  aria-label={t('Нууц үг')}
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -93,7 +95,7 @@ const LoginPage: React.FC = () => {
                 />
                 <button
                   type="button"
-                  aria-label="Нууц үг харуулах"
+                  aria-label={t('Нууц үг харуулах')}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 >
@@ -104,7 +106,7 @@ const LoginPage: React.FC = () => {
 
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                {error}
+                {t(error)}
               </div>
             )}
 
@@ -116,11 +118,11 @@ const LoginPage: React.FC = () => {
               {loading ? (
                 <div className="flex items-center justify-center">
                   <div className="spinner mr-2"></div>
-                  Нэвтэрч байна...
+                  {t('Нэвтэрч байна...')}
                 </div>
               ) : (
                 <div className="flex items-center justify-center gap-2">
-                  Нэвтрэх
+                  {t('Нэвтрэх')}
                   <ArrowRight size={20} />
                 </div>
               )}
@@ -129,16 +131,16 @@ const LoginPage: React.FC = () => {
 
           <div className="mt-6 text-center">
             <p className="text-gray-600">
-              Шинэ хэрэглэгч үү?{' '}
+              {t('Шинэ хэрэглэгч үү?')}{' '}
               <Link to="/register" state={location.state} className="text-primary-600 hover:text-primary-700 font-medium">
-                Бүртгүүлэх
+                {t('Бүртгүүлэх')}
               </Link>
             </p>
           </div>
 
           <div className="mt-4 text-center">
             <Link to="/" className="text-gray-500 hover:text-gray-700 text-sm">
-              ← Нүүр хуудас руу буцах
+              {t('← Нүүр хуудас руу буцах')}
             </Link>
           </div>
         </div>
@@ -146,15 +148,15 @@ const LoginPage: React.FC = () => {
         <div className="mt-8 grid grid-cols-3 gap-4 text-center text-white/80 text-xs">
           <div>
             <div className="bg-white/10 p-3 rounded-lg mb-2">🍔</div>
-            <span>Амттай бүргер</span>
+            <span>{t('Амттай бүргер')}</span>
           </div>
           <div>
             <div className="bg-white/10 p-3 rounded-lg mb-2">🚚</div>
-            <span>Хурдан хүргэлт</span>
+            <span>{t('Хурдан хүргэлт')}</span>
           </div>
           <div>
             <div className="bg-white/10 p-3 rounded-lg mb-2">⭐</div>
-            <span>Чанартай үйлчилгээ</span>
+            <span>{t('Чанартай үйлчилгээ')}</span>
           </div>
         </div>
       </div>

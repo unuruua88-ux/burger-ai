@@ -5,11 +5,14 @@ import { db } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { Order } from '../types';
 import { Clock, CheckCircle, Truck, Package } from 'lucide-react';
+import { formatDate, useLang } from '../i18n';
 
 const OrdersPage: React.FC = () => {
+  const { t, money } = useLang();
   const { currentUser } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -42,7 +45,7 @@ const OrdersPage: React.FC = () => {
         setOrders(ordersData);
       } catch (error) {
         console.error('Захиалгууд авахад алдаа:', error);
-        alert('Захиалгууд татахад алдаа гарлаа. Дахин оролдоно уу.');
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -70,15 +73,15 @@ const OrdersPage: React.FC = () => {
   const getStatusText = (status: string) => {
     switch (status) {
       case 'pending':
-        return 'Хүлээгдэж байна';
+        return t('Хүлээгдэж байна');
       case 'confirmed':
-        return 'Баталгаажсан';
+        return t('Баталгаажсан');
       case 'preparing':
-        return 'Бэлтгэж байна';
+        return t('Бэлтгэж байна');
       case 'ready':
-        return 'Бэлэн болсон';
+        return t('Бэлэн болсон');
       case 'delivered':
-        return 'Хүргэгдсэн';
+        return t('Хүргэгдсэн');
       default:
         return status;
     }
@@ -106,9 +109,17 @@ const OrdersPage: React.FC = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Захиалгууд ачааллаж байна...</p>
+          <p className="text-gray-600">{t('Захиалгууд ачааллаж байна...')}</p>
         </div>
       </div>
+    );
+  }
+
+  if (failed) {
+    return (
+      <p role="alert" className="py-20 text-center text-red-600">
+        {t('Захиалгууд татахад алдаа гарлаа. Дахин оролдоно уу.')}
+      </p>
     );
   }
 
@@ -119,16 +130,16 @@ const OrdersPage: React.FC = () => {
           <div className="text-center py-16">
             <Package size={64} className="mx-auto text-gray-400 mb-4" />
             <h2 className="text-2xl font-semibold text-gray-600 mb-4">
-              Захиалга байхгүй байна
+              {t('Захиалга байхгүй байна')}
             </h2>
             <p className="text-gray-500 mb-8">
-              Та одоогоор ямар нэгэн захиалга өгөөгүй байна.
+              {t('Та одоогоор ямар нэгэн захиалга өгөөгүй байна.')}
             </p>
             <Link
               to="/menu"
               className="inline-block bg-red-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors"
             >
-              Захиалга өгөх
+              {t('Захиалга өгөх')}
             </Link>
           </div>
         </div>
@@ -140,7 +151,7 @@ const OrdersPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="container mx-auto px-4">
         <h1 className="text-3xl font-bold text-gray-800 mb-8">
-          📦 Миний захиалгууд
+          {t('📦 Миний захиалгууд')}
         </h1>
 
         <div className="space-y-6">
@@ -149,16 +160,10 @@ const OrdersPage: React.FC = () => {
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-semibold mb-2">
-                    Захиалга #{order.id.slice(-8)}
+                    {t('Захиалга #')}{order.id.slice(-8)}
                   </h3>
                   <p className="text-gray-600">
-                    {order.createdAt.toLocaleDateString('mn-MN', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
+                    {formatDate(order.createdAt)}
                   </p>
                 </div>
                 
@@ -170,7 +175,7 @@ const OrdersPage: React.FC = () => {
 
               {/* Захиалгын барааны жагсаалт */}
               <div className="mb-4">
-                <h4 className="font-medium mb-2">Захиалсан бүргерүүд:</h4>
+                <h4 className="font-medium mb-2">{t('Захиалсан бүргерүүд:')}</h4>
                 <div className="space-y-2">
                   {order.burgers.map((item, index) => (
                     <div key={index} className="flex justify-between items-center bg-gray-50 p-3 rounded">
@@ -179,7 +184,7 @@ const OrdersPage: React.FC = () => {
                         <span className="text-gray-600 ml-2">× {item.quantity}</span>
                       </div>
                       <span className="font-semibold">
-                        {(item.burger.totalPrice * item.quantity).toLocaleString()}₮
+                        {money(item.burger.totalPrice * item.quantity)}
                       </span>
                     </div>
                   ))}
@@ -188,24 +193,24 @@ const OrdersPage: React.FC = () => {
 
               {/* Хүргэлтийн мэдээлэл */}
               <div className="bg-gray-50 p-4 rounded mb-4">
-                <h4 className="font-medium mb-2">Хүргэлтийн мэдээлэл:</h4>
+                <h4 className="font-medium mb-2">{t('Хүргэлтийн мэдээлэл:')}</h4>
                 <div className="grid md:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p><strong>Нэр:</strong> {order.customerName}</p>
-                    <p><strong>Утас:</strong> {order.customerPhone}</p>
+                    <p><strong>{t('Нэр:')}</strong> {order.customerName}</p>
+                    <p><strong>{t('Утас:')}</strong> {order.customerPhone}</p>
                   </div>
                   <div>
-                    <p><strong>Хаяг:</strong> {order.customerAddress}</p>
-                    {order.notes && <p><strong>Тэмдэглэл:</strong> {order.notes}</p>}
+                    <p><strong>{t('Хаяг:')}</strong> {order.customerAddress}</p>
+                    {order.notes && <p><strong>{t('Тэмдэглэл:')}</strong> {order.notes}</p>}
                   </div>
                 </div>
               </div>
 
               {/* Нийт үнэ */}
               <div className="flex justify-between items-center border-t pt-4">
-                <span className="text-lg font-semibold">Нийт үнэ:</span>
+                <span className="text-lg font-semibold">{t('Нийт үнэ:')}</span>
                 <span className="text-xl font-bold text-red-600">
-                  {order.totalAmount.toLocaleString()}₮
+                  {money(order.totalAmount)}
                 </span>
               </div>
             </div>

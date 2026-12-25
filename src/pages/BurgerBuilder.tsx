@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Ingredient, Burger } from '../types';
 import { Check, ShoppingCart } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
+import { TextKey, useLang } from '../i18n';
 
 // Үндсэн орцууд (Firebase дээр байгааг төсөөлж)
-const defaultIngredients: Ingredient[] = [
+const defaultIngredients: (Ingredient & { name: TextKey })[] = [
   // Талх
   { id: '1', name: 'Классик талх', price: 500, category: 'bread' },
   { id: '2', name: 'Сезамтай талх', price: 700, category: 'bread' },
@@ -35,18 +36,19 @@ const defaultIngredients: Ingredient[] = [
 ];
 
 const BurgerBuilder: React.FC = () => {
-  const [ingredients] = useState<Ingredient[]>(defaultIngredients);
+  const { t, money } = useLang();
+  const [ingredients] = useState(defaultIngredients);
   const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
   const [burgerName, setBurgerName] = useState('');
   const { addToCart } = useCart();
 
   const getCategoryName = (category: string) => {
     switch (category) {
-      case 'bread': return 'Талх';
-      case 'meat': return 'Мах';
-      case 'cheese': return 'Бяслаг';
-      case 'vegetable': return 'Ногоо';
-      case 'sauce': return 'Соус';
+      case 'bread': return t('Талх');
+      case 'meat': return t('Мах');
+      case 'cheese': return t('Бяслаг');
+      case 'vegetable': return t('Ногоо');
+      case 'sauce': return t('Соус');
       default: return category;
     }
   };
@@ -85,19 +87,19 @@ const BurgerBuilder: React.FC = () => {
 
   const handleAddToCart = () => {
     if (selectedIngredients.length === 0) {
-      alert('Орц сонгоно уу!');
+      alert(t('Орц сонгоно уу!'));
       return;
     }
 
     const burger: Burger = {
       id: Date.now().toString(),
-      name: burgerName.trim() || 'Миний бүргер',
+      name: burgerName.trim() || t('Миний бүргер'),
       ingredients: selectedIngredients,
       totalPrice: getTotalPrice(),
     };
 
     addToCart(burger);
-    alert('Бүргер сагсанд нэмэгдлээ!');
+    alert(t('Бүргер сагсанд нэмэгдлээ!'));
     
     // Reset
     setSelectedIngredients([]);
@@ -111,17 +113,17 @@ const BurgerBuilder: React.FC = () => {
     }
     groups[category].push(ingredient);
     return groups;
-  }, {} as Record<string, Ingredient[]>);
+  }, {} as Record<string, typeof defaultIngredients>);
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="container mx-auto px-4">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gray-800 mb-4">
-            🍔 Өөрийн бүргерээ бүтээ
+            {t('🍔 Өөрийн бүргерээ бүтээ')}
           </h1>
           <p className="text-gray-600 text-lg">
-            Дуртай орцуудаа сонгоод амттай бүргерээ бүтээгээрэй!
+            {t('Дуртай орцуудаа сонгоод амттай бүргерээ бүтээгээрэй!')}
           </p>
         </div>
 
@@ -149,8 +151,8 @@ const BurgerBuilder: React.FC = () => {
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <h4 className="font-medium">{ingredient.name}</h4>
-                          <p className="text-red-600 font-semibold">{ingredient.price}₮</p>
+                          <h4 className="font-medium">{t(ingredient.name)}</h4>
+                          <p className="text-red-600 font-semibold">{money(ingredient.price)}</p>
                         </div>
                         <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
                           selectedIngredients.includes(ingredient.id)
@@ -172,41 +174,41 @@ const BurgerBuilder: React.FC = () => {
           {/* Бүргерийн тойм */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-lg shadow-md p-6 sticky top-8">
-              <h3 className="text-xl font-semibold mb-4">Таны бүргер</h3>
+              <h3 className="text-xl font-semibold mb-4">{t('Таны бүргер')}</h3>
               
               {/* Бүргерийн нэр */}
               <div className="mb-4">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Бүргерийн нэр
+                  {t('Бүргерийн нэр')}
                 </label>
                 <input
                   type="text"
                   value={burgerName}
                   onChange={(e) => setBurgerName(e.target.value)}
-                  placeholder="Миний бүргер"
+                  placeholder={t('Миний бүргер')}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
                 />
               </div>
 
               {/* Сонгосон орцууд */}
               <div className="mb-6">
-                <h4 className="font-medium text-gray-700 mb-2">Сонгосон орцууд:</h4>
+                <h4 className="font-medium text-gray-700 mb-2">{t('Сонгосон орцууд:')}</h4>
                 {selectedIngredients.length > 0 ? (
                   <ul className="space-y-1 text-sm">
                     {getSelectedIngredientNames().map((name, index) => (
-                      <li key={index} className="text-gray-600">• {name}</li>
+                      <li key={index} className="text-gray-600">• {name && t(name)}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-gray-500 text-sm">Орц сонгоогүй байна</p>
+                  <p className="text-gray-500 text-sm">{t('Орц сонгоогүй байна')}</p>
                 )}
               </div>
 
               {/* Нийт үнэ */}
               <div className="border-t pt-4 mb-6">
                 <div className="flex justify-between items-center text-lg font-semibold">
-                  <span>Нийт үнэ:</span>
-                  <span className="text-red-600">{getTotalPrice().toLocaleString()}₮</span>
+                  <span>{t('Нийт үнэ:')}</span>
+                  <span className="text-red-600">{money(getTotalPrice())}</span>
                 </div>
               </div>
 
@@ -217,7 +219,7 @@ const BurgerBuilder: React.FC = () => {
                 className="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
               >
                 <ShoppingCart className="mr-2" size={20} />
-                Сагсанд нэмэх
+                {t('Сагсанд нэмэх')}
               </button>
             </div>
           </div>

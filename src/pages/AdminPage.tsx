@@ -3,10 +3,13 @@ import { collection, query, orderBy, getDocs, doc, updateDoc } from 'firebase/fi
 import { db } from '../firebase';
 import { Order, OrderStatus } from '../types';
 import { Clock, CheckCircle, Truck, Package, Eye } from 'lucide-react';
+import { formatDate, useLang } from '../i18n';
 
 const AdminPage: React.FC = () => {
+  const { t, money } = useLang();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [updatingOrder, setUpdatingOrder] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
@@ -32,7 +35,7 @@ const AdminPage: React.FC = () => {
       setOrders(ordersData);
     } catch (error) {
       console.error('Захиалгууд авахад алдаа:', error);
-      alert('Захиалгууд татахад алдаа гарлаа. Дахин оролдоно уу.');
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -59,7 +62,7 @@ const AdminPage: React.FC = () => {
       }
     } catch (error) {
       console.error('Захиалгын төлөв шинэчлэхэд алдаа:', error);
-      alert('Алдаа гарлаа. Дахин оролдоно уу.');
+      alert(t('Алдаа гарлаа. Дахин оролдоно уу.'));
     } finally {
       setUpdatingOrder(null);
     }
@@ -84,15 +87,15 @@ const AdminPage: React.FC = () => {
   const getStatusText = (status: string) => {
     switch (status) {
       case 'pending':
-        return 'Хүлээгдэж байна';
+        return t('Хүлээгдэж байна');
       case 'confirmed':
-        return 'Баталгаажсан';
+        return t('Баталгаажсан');
       case 'preparing':
-        return 'Бэлтгэж байна';
+        return t('Бэлтгэж байна');
       case 'ready':
-        return 'Бэлэн болсон';
+        return t('Бэлэн болсон');
       case 'delivered':
-        return 'Хүргэгдсэн';
+        return t('Хүргэгдсэн');
       default:
         return status;
     }
@@ -135,12 +138,20 @@ const AdminPage: React.FC = () => {
     return nextStatus ? getStatusText(nextStatus) : '';
   };
 
+  if (failed) {
+    return (
+      <p role="alert" className="py-20 text-center text-red-600">
+        {t('Захиалгууд татахад алдаа гарлаа. Дахин оролдоно уу.')}
+      </p>
+    );
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Захиалгууд ачааллаж байна...</p>
+          <p className="text-gray-600">{t('Захиалгууд ачааллаж байна...')}</p>
         </div>
       </div>
     );
@@ -151,10 +162,10 @@ const AdminPage: React.FC = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold text-gray-800">
-            ⚙️ Захиалгын удирдлага
+            {t('⚙️ Захиалгын удирдлага')}
           </h1>
           <div className="text-sm text-gray-600">
-            Нийт захиалга: {orders.length}
+            {t('Нийт захиалга: {count}', { count: orders.length })}
           </div>
         </div>
 
@@ -162,7 +173,7 @@ const AdminPage: React.FC = () => {
           <div className="text-center py-16">
             <Package size={64} className="mx-auto text-gray-400 mb-4" />
             <h2 className="text-2xl font-semibold text-gray-600 mb-4">
-              Захиалга байхгүй байна
+              {t('Захиалга байхгүй байна')}
             </h2>
           </div>
         ) : (
@@ -174,15 +185,10 @@ const AdminPage: React.FC = () => {
                   <div className="flex items-start justify-between mb-3">
                     <div>
                       <h3 className="text-lg font-semibold">
-                        Захиалга #{order.id.slice(-8)}
+                        {t('Захиалга #')}{order.id.slice(-8)}
                       </h3>
                       <p className="text-sm text-gray-600">
-                        {order.createdAt.toLocaleDateString('mn-MN', {
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
+                        {formatDate(order.createdAt)}
                       </p>
                       <p className="text-sm font-medium">{order.customerName}</p>
                     </div>
@@ -195,7 +201,7 @@ const AdminPage: React.FC = () => {
                       <button
                         onClick={() => setSelectedOrder(order)}
                         className="p-1 text-gray-500 hover:text-gray-700"
-                        title="Дэлгэрэнгүй үзэх"
+                        title={t('Дэлгэрэнгүй үзэх')}
                       >
                         <Eye size={16} />
                       </button>
@@ -204,7 +210,7 @@ const AdminPage: React.FC = () => {
 
                   <div className="mb-3">
                     <p className="text-sm text-gray-600">
-                      {order.burgers.reduce((sum, item) => sum + item.quantity, 0)} бүргер • {order.totalAmount.toLocaleString()}₮
+                      {t('{count} бүргер', { count: order.burgers.reduce((sum, item) => sum + item.quantity, 0) })} • {money(order.totalAmount)}
                     </p>
                   </div>
 
@@ -215,8 +221,8 @@ const AdminPage: React.FC = () => {
                       className="bg-red-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-red-700 transition-colors disabled:opacity-50"
                     >
                       {updatingOrder === order.id 
-                        ? 'Шинэчилж байна...' 
-                        : `${getNextStatusText(order.status)} болгох`
+                        ? t('Шинэчилж байна...') 
+                        : t('{status} болгох', { status: getNextStatusText(order.status) })
                       }
                     </button>
                   )}
@@ -229,7 +235,7 @@ const AdminPage: React.FC = () => {
               {selectedOrder ? (
                 <div className="bg-white rounded-lg shadow-md p-6 sticky top-8">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold">Захиалгын дэлгэрэнгүй</h3>
+                    <h3 className="text-lg font-semibold">{t('Захиалгын дэлгэрэнгүй')}</h3>
                     <button
                       onClick={() => setSelectedOrder(null)}
                       className="text-gray-500 hover:text-gray-700"
@@ -240,10 +246,10 @@ const AdminPage: React.FC = () => {
 
                   <div className="space-y-4">
                     <div>
-                      <h4 className="font-medium mb-2">Захиалгын мэдээлэл:</h4>
+                      <h4 className="font-medium mb-2">{t('Захиалгын мэдээлэл:')}</h4>
                       <p className="text-sm text-gray-600">ID: #{selectedOrder.id.slice(-8)}</p>
                       <p className="text-sm text-gray-600">
-                        Огноо: {selectedOrder.createdAt.toLocaleDateString('mn-MN')}
+                        {t('Огноо:')} {formatDate(selectedOrder.createdAt)}
                       </p>
                       <div className={`inline-block px-2 py-1 rounded-full border text-xs font-medium mt-2 ${getStatusColor(selectedOrder.status)}`}>
                         {getStatusText(selectedOrder.status)}
@@ -251,19 +257,19 @@ const AdminPage: React.FC = () => {
                     </div>
 
                     <div>
-                      <h4 className="font-medium mb-2">Захиалагч:</h4>
+                      <h4 className="font-medium mb-2">{t('Захиалагч:')}</h4>
                       <p className="text-sm">{selectedOrder.customerName}</p>
                       <p className="text-sm text-gray-600">{selectedOrder.customerPhone}</p>
                       <p className="text-sm text-gray-600">{selectedOrder.customerAddress}</p>
                       {selectedOrder.notes && (
                         <p className="text-sm text-gray-600 mt-1">
-                          <strong>Тэмдэглэл:</strong> {selectedOrder.notes}
+                          <strong>{t('Тэмдэглэл:')}</strong> {selectedOrder.notes}
                         </p>
                       )}
                     </div>
 
                     <div>
-                      <h4 className="font-medium mb-2">Захиалсан бүргерүүд:</h4>
+                      <h4 className="font-medium mb-2">{t('Захиалсан бүргерүүд:')}</h4>
                       <div className="space-y-2">
                         {selectedOrder.burgers.map((item, index) => (
                           <div key={index} className="bg-gray-50 p-2 rounded text-sm">
@@ -272,7 +278,7 @@ const AdminPage: React.FC = () => {
                               <span>× {item.quantity}</span>
                             </div>
                             <div className="text-gray-600 text-xs">
-                              {item.burger.totalPrice.toLocaleString()}₮ × {item.quantity} = {(item.burger.totalPrice * item.quantity).toLocaleString()}₮
+                              {money(item.burger.totalPrice)} × {item.quantity} = {money(item.burger.totalPrice * item.quantity)}
                             </div>
                           </div>
                         ))}
@@ -281,8 +287,8 @@ const AdminPage: React.FC = () => {
 
                     <div className="border-t pt-4">
                       <div className="flex justify-between font-semibold">
-                        <span>Нийт үнэ:</span>
-                        <span className="text-red-600">{selectedOrder.totalAmount.toLocaleString()}₮</span>
+                        <span>{t('Нийт үнэ:')}</span>
+                        <span className="text-red-600">{money(selectedOrder.totalAmount)}</span>
                       </div>
                     </div>
 
@@ -293,8 +299,8 @@ const AdminPage: React.FC = () => {
                         className="w-full bg-red-600 text-white px-4 py-2 rounded font-medium hover:bg-red-700 transition-colors disabled:opacity-50"
                       >
                         {updatingOrder === selectedOrder.id 
-                          ? 'Шинэчилж байна...' 
-                          : `${getNextStatusText(selectedOrder.status)} болгох`
+                          ? t('Шинэчилж байна...') 
+                          : t('{status} болгох', { status: getNextStatusText(selectedOrder.status) })
                         }
                       </button>
                     )}
@@ -303,7 +309,7 @@ const AdminPage: React.FC = () => {
               ) : (
                 <div className="bg-white rounded-lg shadow-md p-6 text-center text-gray-500">
                   <Eye size={48} className="mx-auto mb-4 text-gray-300" />
-                  <p>Захиалгыг сонгоод дэлгэрэнгүй мэдээлэл үзнэ үү</p>
+                  <p>{t('Захиалгыг сонгоод дэлгэрэнгүй мэдээлэл үзнэ үү')}</p>
                 </div>
               )}
             </div>

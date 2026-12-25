@@ -4,14 +4,16 @@ import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import { Mail, Lock, User, ChefHat, ArrowRight } from 'lucide-react';
+import { TextKey, useLang } from '../i18n';
 
 const RegisterPage: React.FC = () => {
+  const { t } = useLang();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<TextKey | ''>('');
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -53,7 +55,7 @@ const RegisterPage: React.FC = () => {
     }
   };
 
-  const getErrorMessage = (code: string) => {
+  const getErrorMessage = (code: string): TextKey => {
     switch (code) {
       case 'auth/email-already-in-use':
         return 'Энэ имэйл хаяг аль хэдийн бүртгэгдсэн байна';
@@ -74,8 +76,8 @@ const RegisterPage: React.FC = () => {
           <div className="bg-white/20 backdrop-blur-sm p-4 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
             <ChefHat size={32} className="text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Бүртгүүлэх</h1>
-          <p className="text-white/80">Амттай бүргерүүдийн ертөнцөд тавтай морилно уу!</p>
+          <h1 className="text-3xl font-bold text-white mb-2">{t('Бүртгүүлэх')}</h1>
+          <p className="text-white/80">{t('Амттай бүргерүүдийн ертөнцөд тавтай морилно уу!')}</p>
         </div>
 
         {/* Registration Form */}
@@ -83,7 +85,7 @@ const RegisterPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Display Name */}
             <div className="form-group">
-              <label className="form-label">Нэр</label>
+              <label className="form-label">{t('Нэр')}</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                 <input
@@ -91,14 +93,14 @@ const RegisterPage: React.FC = () => {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   className="form-input pl-12"
-                  placeholder="Таны нэр"
+                  placeholder={t('Таны нэр')}
                 />
               </div>
             </div>
 
             {/* Email */}
             <div className="form-group">
-              <label className="form-label">Имэйл хаяг</label>
+              <label className="form-label">{t('Имэйл хаяг')}</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                 <input
@@ -114,7 +116,7 @@ const RegisterPage: React.FC = () => {
 
             {/* Password */}
             <div className="form-group">
-              <label className="form-label">Нууц үг</label>
+              <label className="form-label">{t('Нууц үг')}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                 <input
@@ -130,7 +132,7 @@ const RegisterPage: React.FC = () => {
 
             {/* Confirm Password */}
             <div className="form-group">
-              <label className="form-label">Нууц үг баталгаажуулах</label>
+              <label className="form-label">{t('Нууц үг баталгаажуулах')}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                 <input
@@ -147,7 +149,7 @@ const RegisterPage: React.FC = () => {
             {/* Error Message */}
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                {error}
+                {t(error)}
               </div>
             )}
 
@@ -160,11 +162,11 @@ const RegisterPage: React.FC = () => {
               {loading ? (
                 <div className="flex items-center justify-center">
                   <div className="spinner mr-2"></div>
-                  Бүртгүүлж байна...
+                  {t('Бүртгүүлж байна...')}
                 </div>
               ) : (
                 <div className="flex items-center justify-center gap-2">
-                  Бүртгүүлэх
+                  {t('Бүртгүүлэх')}
                   <ArrowRight size={20} />
                 </div>
               )}
@@ -174,9 +176,9 @@ const RegisterPage: React.FC = () => {
           {/* Login Link */}
           <div className="mt-6 text-center">
             <p className="text-gray-600">
-              Аль хэдийн бүртгэлтэй юу?{' '}
+              {t('Аль хэдийн бүртгэлтэй юу?')}{' '}
               <Link to="/login" state={location.state} className="text-primary-600 hover:text-primary-700 font-medium">
-                Нэвтрэх
+                {t('Нэвтрэх')}
               </Link>
             </p>
           </div>
@@ -184,7 +186,7 @@ const RegisterPage: React.FC = () => {
           {/* Back to Home */}
           <div className="mt-4 text-center">
             <Link to="/" className="text-gray-500 hover:text-gray-700 text-sm">
-              ← Нүүр хуудас руу буцах
+              {t('← Нүүр хуудас руу буцах')}
             </Link>
           </div>
         </div>
@@ -193,15 +195,15 @@ const RegisterPage: React.FC = () => {
         <div className="mt-8 grid grid-cols-3 gap-4 text-center text-white/80 text-xs">
           <div>
             <div className="bg-white/10 p-3 rounded-lg mb-2">🍔</div>
-            <span>Амттай бүргер</span>
+            <span>{t('Амттай бүргер')}</span>
           </div>
           <div>
             <div className="bg-white/10 p-3 rounded-lg mb-2">🚚</div>
-            <span>Хурдан хүргэлт</span>
+            <span>{t('Хурдан хүргэлт')}</span>
           </div>
           <div>
             <div className="bg-white/10 p-3 rounded-lg mb-2">⭐</div>
-            <span>Чанартай үйлчилгээ</span>
+            <span>{t('Чанартай үйлчилгээ')}</span>
           </div>
         </div>
       </div>

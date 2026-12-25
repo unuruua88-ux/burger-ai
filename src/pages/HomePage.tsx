@@ -2,8 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Star, Clock, Truck, ChefHat, UserPlus, LogIn } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useLang } from '../i18n';
 
 const HomePage: React.FC = () => {
+  const { t, money } = useLang();
   const { currentUser } = useAuth();
 
   return (
@@ -17,11 +19,11 @@ const HomePage: React.FC = () => {
               <ChefHat size={80} className="mx-auto text-white/80 mb-4" />
             </div>
             <h1 className="text-5xl md:text-7xl !leading-tight pb-2 font-bold mb-4 bg-gradient-to-r from-white to-secondary-200 bg-clip-text text-transparent">
-              Амттай Бүргерүүд
+              {t('Амттай Бүргерүүд')}
             </h1>
             <p className="text-xl md:text-2xl mb-8 max-w-3xl mx-auto text-secondary-100 leading-relaxed">
-              🍔 Шинэхэн орцуудаас өөрийн дуртай бүргерээ бүтээж, хурдан захиалаарай! 
-              <br />Монгол хэлний хамгийн орчин үеийн захиалгын систем.
+              {t('🍔 Шинэхэн орцуудаас өөрийн дуртай бүргерээ бүтээж, хурдан захиалаарай!')} 
+              <br />{t('Монгол хэлний хамгийн орчин үеийн захиалгын систем.')}
             </p>
             
             {/* Action buttons - conditional based on login status */}
@@ -33,14 +35,14 @@ const HomePage: React.FC = () => {
                   className="btn btn-lg bg-gradient-secondary text-white px-8 py-4 rounded-xl flex items-center gap-3 hover-scale shadow-xl"
                 >
                   <ChefHat size={24} />
-                  Захиалах эхлэх
+                  {t('Захиалах эхлэх')}
                   <ArrowRight size={24} />
                 </Link>
                 <Link
                   to="/orders"
                   className="btn btn-lg btn-outline text-white border-white/30 px-8 py-4 rounded-xl flex items-center gap-3 hover-scale"
                 >
-                  Миний захиалга
+                  {t('Миний захиалга')}
                 </Link>
               </div>
             ) : (
@@ -51,7 +53,7 @@ const HomePage: React.FC = () => {
                   className="btn btn-lg bg-gradient-secondary text-white px-8 py-4 rounded-xl flex items-center gap-3 hover-scale shadow-xl"
                 >
                   <UserPlus size={24} />
-                  Бүртгүүлэх
+                  {t('Бүртгүүлэх')}
                   <ArrowRight size={24} />
                 </Link>
                 <Link
@@ -59,7 +61,7 @@ const HomePage: React.FC = () => {
                   className="btn btn-lg btn-outline text-white border-white/30 px-8 py-4 rounded-xl flex items-center gap-3 hover-scale"
                 >
                   <LogIn size={24} />
-                  Нэвтрэх
+                  {t('Нэвтрэх')}
                 </Link>
               </div>
             )}
@@ -68,12 +70,12 @@ const HomePage: React.FC = () => {
             {!currentUser && (
               <div className="mt-8 p-6 bg-white/10 backdrop-blur-sm rounded-xl max-w-2xl mx-auto">
                 <p className="text-secondary-100 mb-4">
-                  ✨ Захиалга өгөхийн тулд эхлээд бүртгүүлэх эсвэл нэвтрэх хэрэгтэй
+                  {t('✨ Захиалга өгөхийн тулд эхлээд бүртгүүлэх эсвэл нэвтрэх хэрэгтэй')}
                 </p>
                 <div className="flex items-center justify-center gap-6 text-sm text-white/80">
-                  <span>🍔 Өөрийн дуртай бүргер бүтээх</span>
-                  <span>📱 Захиалгын төлөв хянах</span>
-                  <span>🚚 Хүргэлт авах</span>
+                  <span>{t('🍔 Өөрийн дуртай бүргер бүтээх')}</span>
+                  <span>{t('📱 Захиалгын төлөв хянах')}</span>
+                  <span>{t('🚚 Хүргэлт авах')}</span>
                 </div>
               </div>
             )}
@@ -93,10 +95,10 @@ const HomePage: React.FC = () => {
         <div className="container mx-auto px-4">
           <div className="text-center mb-16 animate-fadeIn">
             <h2 className="text-4xl md:text-5xl font-bold mb-6 text-gray-800">
-              Яагаад биднийг сонгох вэ?
+              {t('Яагаад биднийг сонгох вэ?')}
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Монголын хамгийн орчин үеийн бүргер захиалгын платформ
+              {t('Монголын хамгийн орчин үеийн бүргер захиалгын платформ')}
             </p>
           </div>
           
@@ -105,10 +107,9 @@ const HomePage: React.FC = () => {
               <div className="bg-gradient-primary w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
                 <Star className="text-white" size={36} />
               </div>
-              <h3 className="text-2xl font-semibold mb-4 text-gray-800">Чанартай орц</h3>
+              <h3 className="text-2xl font-semibold mb-4 text-gray-800">{t('Чанартай орц')}</h3>
               <p className="text-gray-600 leading-relaxed">
-                Шинэхэн, органик орцуудаас бэлтгэсэн амттай бүргерүүд. 
-                Бид чанарыг эрхэмлэдэг.
+                {t('Шинэхэн, органик орцуудаас бэлтгэсэн амттай бүргерүүд. Бид чанарыг эрхэмлэдэг.')}
               </p>
             </div>
 
@@ -116,10 +117,9 @@ const HomePage: React.FC = () => {
               <div className="bg-gradient-secondary w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
                 <Clock className="text-white" size={36} />
               </div>
-              <h3 className="text-2xl font-semibold mb-4 text-gray-800">Хурдан үйлчилгээ</h3>
+              <h3 className="text-2xl font-semibold mb-4 text-gray-800">{t('Хурдан үйлчилгээ')}</h3>
               <p className="text-gray-600 leading-relaxed">
-                15-20 минутын дотор таны захиалгыг бэлтгэнэ. 
-                Цаг хугацааг хэмнэнэ.
+                {t('15-20 минутын дотор таны захиалгыг бэлтгэнэ. Цаг хугацааг хэмнэнэ.')}
               </p>
             </div>
 
@@ -127,10 +127,9 @@ const HomePage: React.FC = () => {
               <div className="bg-gradient-primary w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
                 <Truck className="text-white" size={36} />
               </div>
-              <h3 className="text-2xl font-semibold mb-4 text-gray-800">Хүргэлтийн үйлчилгээ</h3>
+              <h3 className="text-2xl font-semibold mb-4 text-gray-800">{t('Хүргэлтийн үйлчилгээ')}</h3>
               <p className="text-gray-600 leading-relaxed">
-                Улаанбаатар хотын хэмжээнд хурдан хүргэлт. 
-                Гэрт суугаад захиалаарай.
+                {t('Улаанбаатар хотын хэмжээнд хурдан хүргэлт. Гэрт суугаад захиалаарай.')}
               </p>
             </div>
           </div>
@@ -141,7 +140,7 @@ const HomePage: React.FC = () => {
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">
-            Онцлох бүргерүүд
+            {t('Онцлох бүргерүүд')}
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
             {/* Классик бүргер */}
@@ -150,17 +149,17 @@ const HomePage: React.FC = () => {
                 <span className="text-6xl">🍔</span>
               </div>
               <div className="p-6">
-                <h3 className="text-xl font-semibold mb-2">Классик бүргер</h3>
+                <h3 className="text-xl font-semibold mb-2">{t('Классик бүргер')}</h3>
                 <p className="text-gray-600 mb-4">
-                  Үхрийн мах, салат, томоо, пияз, соус
+                  {t('Үхрийн мах, салат, томоо, пияз, соус')}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl font-bold text-red-600">8,500₮</span>
+                  <span className="text-2xl font-bold text-red-600">{money(8500)}</span>
                   <Link
                     to="/menu"
                     className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
                   >
-                    Захиалах
+                    {t('Захиалах')}
                   </Link>
                 </div>
               </div>
@@ -172,17 +171,17 @@ const HomePage: React.FC = () => {
                 <span className="text-6xl">🧀</span>
               </div>
               <div className="p-6">
-                <h3 className="text-xl font-semibold mb-2">Чиз бүргер</h3>
+                <h3 className="text-xl font-semibold mb-2">{t('Чиз бүргер')}</h3>
                 <p className="text-gray-600 mb-4">
-                  Үхрийн мах, хоёр давхар бяслаг, салат, соус
+                  {t('Үхрийн мах, хоёр давхар бяслаг, салат, соус')}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl font-bold text-red-600">9,800₮</span>
+                  <span className="text-2xl font-bold text-red-600">{money(9800)}</span>
                   <Link
                     to="/menu"
                     className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
                   >
-                    Захиалах
+                    {t('Захиалах')}
                   </Link>
                 </div>
               </div>
@@ -194,17 +193,17 @@ const HomePage: React.FC = () => {
                 <span className="text-6xl">🥗</span>
               </div>
               <div className="p-6">
-                <h3 className="text-xl font-semibold mb-2">Ногоон бүргер</h3>
+                <h3 className="text-xl font-semibold mb-2">{t('Ногоон бүргер')}</h3>
                 <p className="text-gray-600 mb-4">
-                  Ургамлын мах, салат, авокадо, томоо
+                  {t('Ургамлын мах, салат, авокадо, томоо')}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl font-bold text-red-600">7,200₮</span>
+                  <span className="text-2xl font-bold text-red-600">{money(7200)}</span>
                   <Link
                     to="/menu"
                     className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
                   >
-                    Захиалах
+                    {t('Захиалах')}
                   </Link>
                 </div>
               </div>
@@ -217,16 +216,16 @@ const HomePage: React.FC = () => {
       <section className="py-16 bg-red-600 text-white">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold mb-6">
-            Өнөөдөр захиалаарай!
+            {t('Өнөөдөр захиалаарай!')}
           </h2>
           <p className="text-xl mb-8 max-w-2xl mx-auto">
-            Өөрийн дуртай орцуудаас бүргерээ бүтээж, амттай хоолоороо зугаацаарай.
+            {t('Өөрийн дуртай орцуудаас бүргерээ бүтээж, амттай хоолоороо зугаацаарай.')}
           </p>
           <Link
             to="/menu"
             className="inline-flex items-center bg-yellow-500 text-red-900 px-8 py-4 rounded-lg text-xl font-semibold hover:bg-yellow-400 transition-colors"
           >
-            Одоо захиалах
+            {t('Одоо захиалах')}
             <ArrowRight className="ml-2" size={24} />
           </Link>
         </div>
